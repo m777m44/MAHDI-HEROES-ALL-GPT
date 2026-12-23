@@ -30,6 +30,7 @@ import java.io.File;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Buddy-styled Setup, Phone Control, Theme, Local Linux/MCP, GGUF Models,
@@ -39,6 +40,7 @@ public class BuddyControlActivity extends Activity {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newCachedThreadPool();
+    private volatile boolean destroyed;
     private LinearLayout rootList;
     private TextView envStatusTv;
     private TextView downloadStatusTv;
@@ -58,11 +60,13 @@ public class BuddyControlActivity extends Activity {
     protected void onResume() {
         super.onResume();
         BuddyTheme.applyWindowBars(this);
-        buildUi();
+        refreshEnvAsync();
     }
 
     @Override
     protected void onDestroy() {
+        destroyed = true;
+        main.removeCallbacksAndMessages(null);
         io.shutdownNow();
         super.onDestroy();
     }
@@ -145,7 +149,6 @@ public class BuddyControlActivity extends Activity {
         addSessionsVaultCard();
 
         setContentView(scroll);
-        refreshEnvAsync();
     }
 
     private void addSetupCard() {
@@ -607,40 +610,56 @@ public class BuddyControlActivity extends Activity {
 
     // ---- Dialogs & background operations ----
 
+    private boolean isClosed() {
+        return destroyed || io.isShutdown();
+    }
+
     private void refreshEnvAsync() {
-        io.execute(() -> {
-            String rep = BuddyEnvManager.environmentReport(this);
-            main.post(() -> { if (envStatusTv != null) envStatusTv.setText(rep); });
-        });
+        if (isClosed()) return;
+        try {
+            io.execute(() -> {
+                if (isClosed()) return;
+                String rep = BuddyEnvManager.environmentReport(this);
+                main.post(() -> {
+                    if (!isClosed() && envStatusTv != null) envStatusTv.setText(rep);
+                });
+            });
+        } catch (RejectedExecutionException ignored) { }
     }
 
     private void startDownload(String kind, BuddyEnvManager.LocalModelSpec spec) {
+        if (isClosed()) return;
         Api.CANCEL.set(false);
         downloadStatusTv.setVisibility(View.VISIBLE);
         downloadBar.setVisibility(View.VISIBLE);
         downloadBar.setIndeterminate(true);
-        io.execute(() -> {
-            BuddyEnvManager.ProgressCallback cb = (pct, status) -> main.post(() -> {
-                if (downloadStatusTv != null) downloadStatusTv.setText(status);
-                if (downloadBar != null) {
-                    if (pct >= 0) {
-                        downloadBar.setIndeterminate(false);
-                        downloadBar.setProgress(pct);
-                    } else {
-                        downloadBar.setIndeterminate(true);
+        try {
+            io.execute(() -> {
+                if (isClosed()) return;
+                BuddyEnvManager.ProgressCallback cb = (pct, status) -> main.post(() -> {
+                    if (isClosed()) return;
+                    if (downloadStatusTv != null) downloadStatusTv.setText(status);
+                    if (downloadBar != null) {
+                        if (pct >= 0) {
+                            downloadBar.setIndeterminate(false);
+                            downloadBar.setProgress(pct);
+                        } else {
+                            downloadBar.setIndeterminate(true);
+                        }
                     }
-                }
+                });
+                String res = "alpine".equals(kind)
+                        ? BuddyEnvManager.downloadAlpineMinirootfs(this, cb)
+                        : BuddyEnvManager.downloadGgufModel(this, spec, cb);
+                main.post(() -> {
+                    if (isClosed()) return;
+                    toast(res);
+                    refreshEnvAsync();
+                    if (downloadBar != null) downloadBar.setVisibility(View.GONE);
+                    if (downloadStatusTv != null) downloadStatusTv.setText(res);
+                });
             });
-            String res = "alpine".equals(kind)
-                    ? BuddyEnvManager.downloadAlpineMinirootfs(this, cb)
-                    : BuddyEnvManager.downloadGgufModel(this, spec, cb);
-            main.post(() -> {
-                toast(res);
-                refreshEnvAsync();
-                if (downloadBar != null) downloadBar.setVisibility(View.GONE);
-                if (downloadStatusTv != null) downloadStatusTv.setText(res);
-            });
-        });
+        } catch (RejectedExecutionException ignored) { }
     }
 
     private void showPerAppRulesDialog() {
