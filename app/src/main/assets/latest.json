@@ -1,0 +1,26 @@
+{
+  "versionCode": 301,
+  "versionName": "87.1.0",
+  "tag": "v87.1.0",
+  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.1.0.apk",
+  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.1.0.apk",
+  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.1.0.apk",
+  "sha256": "58d25b86550e95087168746a7b14a041f1640a9690fcdf8125f4ca08e69c3184",
+  "sizeBytes": 65636550,
+  "added": [
+    "إضافة شاشة التعليمات المخصصة داخل الإعدادات مع حفظها محليًا وإضافتها إلى البرومبت.",
+    "إضافة تعلم الذاكرة من تصحيحات المستخدم مع أولوية للتصحيح ومنع حفظ الأسرار.",
+    "تحديث الذاكرة السياقية في المحرك الخلفي لتطبيق التعليمات المخصصة."
+  ],
+  "changed": [
+    "تحسين مطابقة الملاحظات المشابهة عند استبدال خطأ سابق بتصحيح جديد."
+  ],
+  "fixed": [
+    "تحديث بيانات الإصدار لتطابق نسخة البناء 87.1.0 (301)."
+  ],
+  "tests": {
+    "total": 170,
+    "failures": 0
+  },
+  "notes": "APK signed with a new key; it cannot update an installation signed with the original HeroesGPT key."
+}
