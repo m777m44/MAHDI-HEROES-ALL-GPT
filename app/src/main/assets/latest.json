@@ -1,26 +1,23 @@
 {
-  "versionCode": 306,
-  "versionName": "87.4.0",
-  "tag": "v87.4.0",
-  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.4.0.apk",
-  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.4.0.apk",
-  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.4.0.apk",
-  "sha256": "d62ade1fa37d804a1acc18bd440b62ac760e03c13120de43f60526417d1f5754",
-  "sizeBytes": 65635030,
+  "versionCode": 307,
+  "versionName": "87.5.0",
+  "tag": "v87.5.0",
+  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.5.0.apk",
+  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.5.0.apk",
+  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.5.0.apk",
+  "sha256": "3d7bab734639ddf7a7dc282095552a5bc3bfcce64021534d79ef48c2962419ba",
+  "sizeBytes": 65635581,
   "added": [
-    "تدوير مراحل الوكلاء عبر المزودات المجانية الجاهزة مع احترام الاختيار الصريح والاحتياط.",
-    "استيراد التعليمات والشخصية من ملفات txt وmd حتى 32,000 حرف مع حفظ محلي."
+    "دعم استيراد أي ملف نصي مع UTF-8 وUTF-16 وعلامات BOM."
   ],
   "changed": [
-    "تطبيق التعليمات المخصصة على المحادثات والوكلاء ومراحل الفريق.",
-    "إرفاق حتى 8 ملفات نصية بحدود واضحة وتحذير عند الاقتصار."
+    "تقليل النتائج الإيجابية الخاطئة لكشف الأسرار في البرومبتات والنصوص الأمنية."
   ],
   "fixed": [
-    "رفض المرفقات التي تحتوي أسرارًا محتملة ومنع إدخالها إلى السياق.",
-    "منع اختيار مزود معطل مؤقتًا أثناء تدوير فريق الوكلاء."
+    "السماح للـidentifiers الطويلة والنصوص التي تذكر كلمات مثل token أو password دون رفضها، مع إبقاء رفض المفاتيح المعروفة."
   ],
   "tests": {
-    "total": 176,
+    "total": 178,
     "failures": 0
   },
   "notes": "APK signed with a new key; it cannot update an installation signed with the original HeroesGPT key."

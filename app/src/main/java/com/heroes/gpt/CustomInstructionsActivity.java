@@ -54,12 +54,12 @@ public class CustomInstructionsActivity extends Activity {
         status = new TextView(this);
         status.setTextColor(BuddyTheme.textDim(this));
         status.setText(AppLocale.t(this,
-                "Up to " + CustomInstructions.MAX_CHARS + " characters. Secrets are never saved.",
-                "حتى " + CustomInstructions.MAX_CHARS + " حرفًا. لا تُحفظ الأسرار."));
+                "Up to " + CustomInstructions.MAX_CHARS + " characters. Text files (UTF-8/UTF-16); secrets are never saved.",
+                "حتى " + CustomInstructions.MAX_CHARS + " حرفًا. ملفات نصية UTF-8/UTF-16؛ لا تُحفظ الأسرار."));
         root.addView(status);
 
         root.addView(button(AppLocale.t(this, "Save", "حفظ"), v -> save()));
-        root.addView(button(AppLocale.t(this, "Import .txt / .md", "استيراد .txt / .md"), v -> importText()));
+        root.addView(button(AppLocale.t(this, "Import any text file", "استيراد أي ملف نصي"), v -> importText()));
         root.addView(button(AppLocale.t(this, "Clear", "مسح"), v -> clear()));
         root.addView(button(getString(R.string.close), v -> finish()));
     }

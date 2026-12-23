@@ -3,6 +3,7 @@ package com.heroes.gpt;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 public final class CustomInstructions {
@@ -66,14 +67,24 @@ public final class CustomInstructions {
             total += n;
         }
         byte[] data = buffer.toByteArray();
-        for (byte b : data) {
-            if (b == 0) {
-                out.binary = true;
-                out.error = "Binary files are not supported.";
-                return out;
-            }
+        Charset charset = StandardCharsets.UTF_8;
+        int offset = 0;
+        if (data.length >= 3 && (data[0] & 0xff) == 0xef
+                && (data[1] & 0xff) == 0xbb && (data[2] & 0xff) == 0xbf) {
+            offset = 3;
+        } else if (data.length >= 2 && (data[0] & 0xff) == 0xff && (data[1] & 0xff) == 0xfe) {
+            charset = StandardCharsets.UTF_16LE;
+            offset = 2;
+        } else if (data.length >= 2 && (data[0] & 0xff) == 0xfe && (data[1] & 0xff) == 0xff) {
+            charset = StandardCharsets.UTF_16BE;
+            offset = 2;
         }
-        String raw = new String(data, StandardCharsets.UTF_8);
+        String raw = new String(data, offset, data.length - offset, charset);
+        if (raw.indexOf('\0') >= 0) {
+            out.binary = true;
+            out.error = "Binary files are not supported.";
+            return out;
+        }
         out.secret = LongMemory.looksSecret(raw);
         if (out.secret) {
             out.error = "Possible secrets were detected; the file was not imported.";

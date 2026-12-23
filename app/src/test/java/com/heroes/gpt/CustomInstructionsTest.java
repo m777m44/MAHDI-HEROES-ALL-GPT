@@ -42,17 +42,38 @@ public class CustomInstructionsTest {
         assertEquals("شخصية المبرمج", result.text);
     }
 
-    @Test public void binaryAndSecretImportsAreRejected() throws Exception {
+    @Test public void binaryAndKnownSecretImportsAreRejected() throws Exception {
         CustomInstructions.TextImport binary = CustomInstructions.readText(
                 new ByteArrayInputStream(new byte[]{'a', 0, 'b'}));
         assertTrue(binary.binary);
         assertTrue(!binary.error.isEmpty());
 
         CustomInstructions.TextImport secret = CustomInstructions.readText(
-                new ByteArrayInputStream("token: example".getBytes(StandardCharsets.UTF_8)));
+                new ByteArrayInputStream("token: sk-abcdefghijklmnop".getBytes(StandardCharsets.UTF_8)));
         assertTrue(secret.secret);
         assertTrue(secret.text.isEmpty());
         assertTrue(!secret.error.isEmpty());
+    }
+
+    @Test public void securityDiscussionAndLongIdentifiersAreAccepted() throws Exception {
+        String prompt = "token: never share this\npassword: do not ask for OTP or CVV\n"
+                + "SandboxEscapePermissionReview2026\nmask-abcdefghijkl";
+        CustomInstructions.TextImport result = CustomInstructions.readText(
+                new ByteArrayInputStream(prompt.getBytes(StandardCharsets.UTF_8)));
+        assertEquals("", result.error);
+        assertEquals(prompt, result.text);
+    }
+
+    @Test public void utf16TextImportIsSupported() throws Exception {
+        byte[] encoded = "شخصية المبرمج".getBytes(StandardCharsets.UTF_16LE);
+        byte[] withBom = new byte[encoded.length + 2];
+        withBom[0] = (byte) 0xff;
+        withBom[1] = (byte) 0xfe;
+        System.arraycopy(encoded, 0, withBom, 2, encoded.length);
+        CustomInstructions.TextImport result = CustomInstructions.readText(
+                new ByteArrayInputStream(withBom));
+        assertEquals("", result.error);
+        assertEquals("شخصية المبرمج", result.text);
     }
 
     @Test public void oversizedImportIsBoundedAndMarked() throws Exception {

@@ -282,27 +282,68 @@ public final class LongMemory {
         return out;
     }
 
-    /** Tokens, keys and card numbers are not remembered. */
+    private static final Pattern KNOWN_SECRET = Pattern.compile(
+            "(?<![A-Za-z0-9_])(?:gh[pousr]_|github_pat_|sk-|xox[bap]-|AIza|figd_|lin_api_|sk_live_|sk_test_)[A-Za-z0-9_\\-]{10,}");
+    private static final Pattern SECRET_ASSIGNMENT = Pattern.compile(
+            "(?i)(?:\\b(?:password|passwd|otp|cvv|secret key|api key|token)\\b|كلمة السر|كلمة المرور|رمز التحقق)\\s*[:=]\\s*([^\\s,;]+)");
+    private static final Pattern CARD_NUMBER = Pattern.compile(
+            "(?<!\\d)(?:\\d[ -]?){13,19}(?!\\d)");
+
+    /** High-confidence tokens, keys and card numbers are not remembered. */
     public static boolean looksSecret(String text) {
         if (text == null) return false;
-        String t = text.toLowerCase(Locale.ROOT);
-        if (t.matches("(?s).*\\b(password|passwd|otp|cvv|secret key|api key|token|كلمة السر|كلمة المرور|رمز التحقق)\\b.*[:=].*")) return true;
-        if (Pattern.compile("\\b(?:gh[pousr]_|github_pat_|sk-|xox[bap]-|AIza|figd_|lin_api_)[A-Za-z0-9_\\-]{10,}").matcher(text).find()) return true;
-        if (Pattern.compile("\\b(?:\\d[ -]?){13,19}\\b").matcher(text).find()) return true;
-        // A long unbroken run mixing upper case, lower case and digits reads like a key, not like words or a path.
-        Matcher run = Pattern.compile("[A-Za-z0-9_\\-]{32,}").matcher(text);
-        while (run.find()) {
-            String r = run.group();
-            boolean upper = false, lower = false, digit = false;
-            for (int i = 0; i < r.length(); i++) {
-                char ch = r.charAt(i);
-                if (ch >= 'A' && ch <= 'Z') upper = true;
-                else if (ch >= 'a' && ch <= 'z') lower = true;
-                else if (ch >= '0' && ch <= '9') digit = true;
+        if (KNOWN_SECRET.matcher(text).find()) return true;
+        Matcher assignments = SECRET_ASSIGNMENT.matcher(text);
+        while (assignments.find()) {
+            if (isCredentialValue(assignments.group(1))) return true;
+        }
+        Matcher cards = CARD_NUMBER.matcher(text);
+        while (cards.find()) {
+            StringBuilder digits = new StringBuilder();
+            String candidate = cards.group();
+            for (int i = 0; i < candidate.length(); i++) {
+                char ch = candidate.charAt(i);
+                if (ch >= '0' && ch <= '9') digits.append(ch);
             }
-            if (upper && lower && digit) return true;
+            if (isLuhnValid(digits.toString())) return true;
         }
         return false;
+    }
+
+    private static boolean isCredentialValue(String value) {
+        if (value == null) return false;
+        String v = value.trim();
+        if (v.length() < 2 || v.startsWith("<") || v.startsWith("[") || v.startsWith("{")) return false;
+        if (KNOWN_SECRET.matcher(v).find()) return true;
+        String lower = v.toLowerCase(Locale.ROOT);
+        String[] placeholders = {"example", "dummy", "test", "testing", "placeholder", "never",
+                "none", "null", "undefined", "redacted", "hidden", "your_password", "your_token"};
+        for (String placeholder : placeholders) if (lower.equals(placeholder)) return false;
+        if (v.length() < 8) return false;
+        boolean letter = false, digit = false, symbol = false;
+        for (int i = 0; i < v.length(); i++) {
+            char ch = v.charAt(i);
+            if (Character.isLetter(ch)) letter = true;
+            else if (Character.isDigit(ch)) digit = true;
+            else symbol = true;
+        }
+        return letter && (digit || symbol || v.length() >= 12);
+    }
+
+    private static boolean isLuhnValid(String digits) {
+        if (digits.length() < 13 || digits.length() > 19) return false;
+        int sum = 0;
+        boolean doubleDigit = false;
+        for (int i = digits.length() - 1; i >= 0; i--) {
+            int digit = digits.charAt(i) - '0';
+            if (doubleDigit) {
+                digit *= 2;
+                if (digit > 9) digit -= 9;
+            }
+            sum += digit;
+            doubleDigit = !doubleDigit;
+        }
+        return sum % 10 == 0;
     }
 
     private static boolean isStandingRule(String text) {
