@@ -1,0 +1,22 @@
+{
+  "versionCode": 309,
+  "versionName": "87.7.0",
+  "tag": "v87.7.0",
+  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.7.0.apk",
+  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.7.0.apk",
+  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.7.0.apk",
+  "sha256": "194770a031422f7abdab94a3b61a788f158ff12b89ba52e29284304c87419ebc",
+  "sizeBytes": 65636332,
+  "added": [
+    "دعم Vibe وMuse المثبتين رسميًا عبر prompt files مع تقييد الأدوات ومنع auto-approve."
+  ],
+  "changed": [
+    "تحديث أدapters CLI وتوثيق حدود التكامل الكامل مع Buddy."
+  ],
+  "fixed": [],
+  "tests": {
+    "total": 183,
+    "failures": 0
+  },
+  "notes": "APK signed with a new key; it cannot update an installation signed with the original HeroesGPT key."
+}
