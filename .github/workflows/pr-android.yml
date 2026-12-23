@@ -45,6 +45,12 @@ jobs:
           echo "KEY_ALIAS=heroes" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=ci-only-password" >> "$GITHUB_ENV"
 
+      - name: Run offline integration tests
+        run: |
+          sh tests/cli-installer-test.sh
+          bash tests/buddy-run-test.sh
+          python3 tests/antigem-assets-test.py
+
       - name: Run unit tests and build debug APK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties

@@ -48,6 +48,7 @@ for t in $TARGETS; do
     opencode) install_opencode || true ;;
     hermes) say "Hermes requires the official installer; automatic installation is not supported on Alpine PRoot"; fail_list="$fail_list $t"; rc=1; continue ;;
     agy|antigravity) say "Antigravity is not OpenCode; no supported installer is configured"; fail_list="$fail_list $t"; rc=1; continue ;;
+    vibe|muse) say "$t requires the official external runtime; automatic installation is not configured"; fail_list="$fail_list $t"; rc=1; continue ;;
     grok) install_grok || true ;;
     copilot) install_copilot || true ;;
     pi) install_pi || true ;;

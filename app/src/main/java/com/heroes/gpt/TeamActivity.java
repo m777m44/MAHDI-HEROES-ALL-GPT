@@ -7,11 +7,14 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TeamActivity extends Activity {
@@ -37,6 +40,32 @@ public class TeamActivity extends Activity {
         final EditText emoji = dialogView.findViewById(R.id.edit_emoji);
         final EditText name = dialogView.findViewById(R.id.edit_name);
         final EditText system = dialogView.findViewById(R.id.edit_system);
+        final Spinner provider = dialogView.findViewById(R.id.edit_provider);
+        provider.setPrompt("Provider / المزود");
+        final List<Provider> providerChoices = new ArrayList<>();
+        List<String> providerLabels = new ArrayList<>();
+        providerLabels.add("Auto / تلقائي");
+        for (Provider p : Stores.providers(this)) {
+            if (p == null || !p.enabled) continue;
+            providerChoices.add(p);
+            String label = p.name == null || p.name.trim().isEmpty() ? "Provider" : p.name;
+            if (p.model != null && !p.model.trim().isEmpty()) label += " · " + p.model;
+            providerLabels.add(label);
+        }
+        ArrayAdapter<String> providerAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, providerLabels);
+        providerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        provider.setAdapter(providerAdapter);
+        int selectedProvider = 0;
+        if (hero != null && hero.providerId != null) {
+            for (int i = 0; i < providerChoices.size(); i++) {
+                if (hero.providerId.equals(providerChoices.get(i).id)) {
+                    selectedProvider = i + 1;
+                    break;
+                }
+            }
+        }
+        provider.setSelection(selectedProvider);
         if (hero != null) {
             emoji.setText(hero.emoji);
             name.setText(hero.name);
@@ -50,11 +79,17 @@ public class TeamActivity extends Activity {
                     public void onClick(DialogInterface d, int w) {
                         String n = name.getText().toString().trim();
                         if (n.isEmpty()) return;
+                        int providerIndex = provider.getSelectedItemPosition();
+                        String chosenProviderId = providerIndex <= 0 || providerIndex > providerChoices.size()
+                                ? "auto" : providerChoices.get(providerIndex - 1).id;
+                        final String providerId = chosenProviderId == null || chosenProviderId.trim().isEmpty()
+                                ? "auto" : chosenProviderId;
                         if (isNew) {
                             Hero h = Hero.make(
                                     emoji.getText().toString().trim().isEmpty()
                                             ? "⚡" : emoji.getText().toString().trim(),
                                     n, system.getText().toString().trim());
+                            h.providerId = providerId;
                             h.order = heroes.size();
                             heroes.add(h);
                         } else {
@@ -62,6 +97,7 @@ public class TeamActivity extends Activity {
                                     ? "⚡" : emoji.getText().toString().trim();
                             hero.name = n;
                             hero.system = system.getText().toString().trim();
+                            hero.providerId = providerId;
                         }
                         Stores.saveHeroes(TeamActivity.this, heroes);
                         adapter.notifyDataSetChanged();

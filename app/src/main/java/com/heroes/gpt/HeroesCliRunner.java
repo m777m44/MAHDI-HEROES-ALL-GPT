@@ -34,9 +34,9 @@ public final class HeroesCliRunner {
     private static final long RUN_TIMEOUT_MS = 8L * 60_000;
     private static final long VERIFY_TIMEOUT_MS = 60_000;
 
-    /** The agents this runner serves (the agy/antigravity chain is intentionally excluded). */
+    /** The agents this runner serves. External runtimes still require an existing official CLI. */
     private static final String[] AGENTS = {
-            "claude", "codex", "opencode", "grok", "copilot", "pi", "hermes"
+            "claude", "codex", "opencode", "agy", "grok", "copilot", "pi", "hermes"
     };
 
     private HeroesCliRunner() { }
@@ -55,9 +55,10 @@ public final class HeroesCliRunner {
             case "claude":   return "claude -p";
             case "codex":    return "codex exec";
             case "opencode": return "opencode run";
-            case "grok":     return "grok";
+            case "agy":      return "agy -p";
+            case "grok":     return "grok -p";
             case "copilot":  return "copilot -p";
-            case "pi":       return "pi";
+            case "pi":       return "pi --mode json --";
             case "hermes":   return "hermes chat -q";
             default:         return "";
         }
@@ -78,6 +79,7 @@ public final class HeroesCliRunner {
         LinuxSandbox.Exec e = LinuxSandbox.runScript(c,
                 "command -v " + a + " >/dev/null 2>&1 || { echo \"missing\"; exit 127; }\n"
                         + "HEROES_VER=$(" + a + " --version 2>&1); HEROES_RC=$?\n"
+                        + "if [ $HEROES_RC -ne 0 ]; then HEROES_VER=$(" + a + " --help 2>&1); HEROES_RC=$?; fi\n"
                         + "printf '%s\\n' \"$HEROES_VER\" | head -n 3\n"
                         + "exit $HEROES_RC\n",
                 null, null, VERIFY_TIMEOUT_MS, out, null);
@@ -108,6 +110,12 @@ public final class HeroesCliRunner {
                     + " Install or repair the official Hermes CLI inside the sandbox; automatic installation is not supported on Alpine PRoot. "
                     + "Guide: https://hermesagent.com/docs/getting-started/installation";
         }
+        if ("agy".equals(a)) {
+            String reason = verify(c, a);
+            if (reason == null) return null;
+            return "Antigravity is unavailable: " + reason
+                    + " Install or repair the official agy CLI inside the sandbox; automatic installation is not configured for this runtime.";
+        }
         StringBuilder log = new StringBuilder();
         LinuxSandbox.Output out = line -> {
             synchronized (log) { if (log.length() < 12_000) log.append(line).append('\n'); }
@@ -137,7 +145,7 @@ public final class HeroesCliRunner {
         String a = normalize(agent);
         if (!supports(a)) {
             return "Error: وكيل CLI غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, grok, copilot, pi, hermes";
+                    + " — المتاح: claude, codex, opencode, agy, grok, copilot, pi, hermes";
         }
         if (task == null || task.trim().isEmpty()) {
             return "Error: HeroesCliRunner يحتاج مهمة: {\"agent\": \"" + a + "\", \"task\": \"...\"}";
@@ -202,7 +210,9 @@ public final class HeroesCliRunner {
     }
 
     private static String normalize(String agent) {
-        return agent == null ? "" : agent.trim().toLowerCase(Locale.US);
+        String a = agent == null ? "" : agent.trim().toLowerCase(Locale.US);
+        if ("antigravity".equals(a) || "antigravity-cli".equals(a)) return "agy";
+        return a;
     }
 
     private static String tail(String s) {

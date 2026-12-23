@@ -37,5 +37,11 @@
             android:hint="@string/system_label"
             android:inputType="textMultiLine"
             android:textColor="@color/text" />
+
+        <Spinner
+            android:id="@+id/edit_provider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
     </LinearLayout>
 </ScrollView>

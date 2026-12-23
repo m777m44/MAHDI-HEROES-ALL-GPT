@@ -228,6 +228,7 @@ public final class BuddyDb extends SQLiteOpenHelper {
     // ---- Routines ----
 
     public void saveRoutine(String id, String name, String prompt, String teamMode) {
+        if (LongMemory.looksSecret(name) || LongMemory.looksSecret(prompt)) return;
         try {
             ContentValues cv = new ContentValues();
             cv.put("id", (id == null || id.isEmpty()) ? ("rt_" + System.currentTimeMillis()) : id);

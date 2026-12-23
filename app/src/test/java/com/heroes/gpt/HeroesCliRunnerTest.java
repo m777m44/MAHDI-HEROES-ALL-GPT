@@ -15,6 +15,19 @@ public class HeroesCliRunnerTest {
         assertTrue(OpCodeRunner.isKnownAgent("hermes"));
     }
 
+    @Test public void antigravityAliasesUseTheAgyBinary() {
+        assertTrue(HeroesCliRunner.supports("agy"));
+        assertTrue(HeroesCliRunner.supports("antigravity"));
+        assertTrue(HeroesCliRunner.supports("antigravity-cli"));
+        assertEquals("agy -p", HeroesCliRunner.commandFor("antigravity"));
+        assertTrue(OpCodeRunner.isKnownAgent("antigravity"));
+    }
+
+    @Test public void buddyParityCommandsAreCanonical() {
+        assertEquals("grok -p", HeroesCliRunner.commandFor("grok"));
+        assertEquals("pi --mode json --", HeroesCliRunner.commandFor("pi"));
+    }
+
     @Test public void unknownAgentsAreRejected() {
         assertFalse(HeroesCliRunner.supports("unknown"));
         assertEquals("", HeroesCliRunner.commandFor("unknown"));

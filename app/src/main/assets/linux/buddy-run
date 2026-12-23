@@ -36,7 +36,7 @@ agent_bin() {
     claude) echo claude ;;
     codex) echo codex ;;
     opencode) echo opencode ;;
-    agy|antigravity) echo antigravity ;;
+    agy|antigravity) echo agy ;;
     grok) echo grok ;;
     copilot) echo "$HOME/.local/bin/copilot" ;;
     pi) echo pi ;;
@@ -57,10 +57,10 @@ run_agent() { # run_agent <session> <agent> <message> [model]
     claude)   claude -p "$msg" ${model:+--model "$model"} 2>&1 ;;
     codex)    codex exec "$msg" 2>&1 ;;
     opencode) opencode run "$msg" 2>&1 ;;
-    agy)      antigravity -p "$msg" 2>&1 ;;
+    agy|antigravity) agy -p "$msg" 2>&1 ;;
     grok)     grok -p "$msg" 2>&1 ;;
     copilot)  "$HOME/.local/bin/copilot" -p "$msg" 2>&1 ;;
-    pi)       pi -p "$msg" 2>&1 ;;
+    pi)       pi --mode json -- "$msg" 2>&1 ;;
   esac &
   local pid=$!
   echo "$pid" >> "$pidsf" 2>/dev/null
@@ -98,7 +98,7 @@ case "$CMD" in
     [ -n "$PID" ] && kill -TERM "-$PID" 2>/dev/null || true
     exit 0 ;;
   procs)
-    ps -eo pid,comm,args 2>/dev/null | grep -E 'claude|codex|opencode|antigravity|grok|copilot|pi ' | grep -v grep
+    ps -eo pid,comm,args 2>/dev/null | grep -E 'claude|codex|opencode|agy|antigravity|grok|copilot|pi ' | grep -v grep
     exit 0 ;;
   *)
     echo "usage: buddy-run <token> ping|ask|stop|kill|procs" >&2

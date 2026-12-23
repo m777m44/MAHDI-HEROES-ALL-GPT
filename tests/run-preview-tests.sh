@@ -42,4 +42,6 @@ java -cp "$OUT" com.heroes.gpt.SkillRankTest
 java -cp "$OUT" com.heroes.gpt.ReferencePolicyTest
 
 sh tests/cli-installer-test.sh
+bash tests/buddy-run-test.sh
+python3 tests/antigem-assets-test.py
 echo "All JVM suites passed"

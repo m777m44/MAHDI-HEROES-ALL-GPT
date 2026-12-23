@@ -104,9 +104,7 @@ public final class OpCodeRunner {
 
     /** v54.1: agents available through {@link #runAgentTool}. */
     public static boolean isKnownAgent(String a) {
-        return "claude".equals(a) || "codex".equals(a) || "opencode".equals(a)
-                || "agy".equals(a) || "antigravity".equals(a) || "grok".equals(a)
-                || "copilot".equals(a) || "pi".equals(a) || "hermes".equals(a);
+        return HeroesCliRunner.supports(a);
     }
 
     /**
@@ -117,86 +115,18 @@ public final class OpCodeRunner {
      * returns a fenced result. Falls back with {@link #UNAVAILABLE} instead of failing.
      */
     public static String runAgentTool(Context c, String agent, String task, String session) {
-        String a = agent == null ? "opencode" : agent.trim().toLowerCase();
-        if ("agy".equals(a) || "antigravity".equals(a))
-            return "Error: Antigravity CLI is not installed or integrated; it is not OpenCode.";
-        if (!isKnownAgent(a)) {
-            return "Error: وكيل غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, grok, copilot, pi, hermes";
+        String selected = agent == null || agent.trim().isEmpty() ? "opencode" : agent;
+        String result = HeroesCliRunner.run(c, selected, task, session);
+        if (result != null && result.startsWith(HeroesCliRunner.UNAVAILABLE)) {
+            return UNAVAILABLE + result.substring(HeroesCliRunner.UNAVAILABLE.length());
         }
-        if (task == null || task.trim().isEmpty()) {
-            return "Error: cli_run يحتاج مهمة: {\"agent\": \"" + a
-                    + "\", \"task\": \"...\"}";
-        }
-        String sid = session == null || session.trim().isEmpty() ? "cli" : session.trim();
-        StringBuilder log = new StringBuilder();
-        LinuxSandbox.Output out = line -> {
-            synchronized (log) {
-                if (log.length() < 20_000) log.append(line).append('\n');
-            }
-            AgentEventBus.post(sid, "cli_output", line);
-        };
-        AgentEventBus.post(sid, "stage", "cli:" + a + " start");
-        String script = agentRunScript(a);
-        LinuxSandbox.Exec e = LinuxSandbox.runScript(c, script,
-                task, null, RUN_TIMEOUT_MS, out, null);
-        AgentEventBus.post(sid, "done", "cli:" + a + " exit=" + e.exitCode);
-        if (e.setupError != null) {
-            return UNAVAILABLE + "\n" + e.setupError
-                    + "\nFALLBACK: استخدم مزوّدات HEROES المدمجة لتنفيذ المهمة.";
-        }
-        String head = "[HEROES · CLI · " + a + " · exit " + e.exitCode + " · "
-                + (e.elapsedMs / 1000L) + "s]\n";
-        return head + BuddyUntrusted.fenced("CLI:" + a.toUpperCase(),
-                e.output == null ? "" : e.output.trim());
+        return result;
     }
 
     /** v54.1: installs/repairs one HEROES CLI agent inside PRoot (heroes-agents-install). */
     public static String installAgentTool(Context c, String agent) {
-        String a = agent == null ? "opencode" : agent.trim().toLowerCase();
-        if ("agy".equals(a) || "antigravity".equals(a))
-            return "Error: Antigravity CLI is not installed or integrated; it is not OpenCode.";
-        if (!isKnownAgent(a)) {
-            return "Error: وكيل غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, grok, copilot, pi, hermes";
-        }
-        StringBuilder log = new StringBuilder();
-        LinuxSandbox.Output out = line -> {
-            synchronized (log) {
-                if (log.length() < 20_000) log.append(line).append('\n');
-            }
-        };
-        LinuxSandbox.Exec e = LinuxSandbox.runScript(c,
-                "heroes-agents-install " + a + " 2>&1\nexit $?\n",
-                null, null, INSTALL_TIMEOUT_MS, out, null);
-        if (e.setupError != null) return "Error: CLI installation could not start: " + e.setupError;
-        if (e.timedOut || e.cancelled) return "Error: CLI installation timed out or was cancelled.";
-        String head = "[HEROES · CLI install · " + a + " · exit " + e.exitCode + "]\n";
-        return head + BuddyUntrusted.fenced("CLI_INSTALL", e.output == null ? "" : e.output.trim());
-    }
-
-    /** Headless invocation table for the HEROES CLI agents (Buddy parity). */
-    private static String agentRunScript(String agent) {
-        StringBuilder b = new StringBuilder();
-        b.append("HEROES_TASK=$(cat);\n");
-        b.append("if ! command -v ").append(agent).append(" >/dev/null 2>&1; then\n");
-        b.append("  echo \"[heroes] ").append(agent).append(" غير مثبّت — تثبيت تلقائي…\"\n");
-        b.append("  heroes-agents-install ").append(agent).append(" 2>&1 | tail -n 4\n");
-        b.append("fi\n");
-        b.append("command -v ").append(agent).append(" >/dev/null 2>&1 || { echo \"")
-                .append(UNAVAILABLE).append(" (agent not found)\"; exit 3; }\n");
-        b.append("case \"").append(agent).append("\" in\n");
-        b.append("  claude) claude -p \"$HEROES_TASK\" ;;\n");
-        b.append("  codex) codex exec \"$HEROES_TASK\" ;;\n");
-        b.append("  opencode) opencode run \"$HEROES_TASK\" ;;\n");
-        b.append("  grok) grok \"$HEROES_TASK\" ;;\n");
-        b.append("  copilot) copilot -p \"$HEROES_TASK\" ;;\n");
-        b.append("  pi) pi \"$HEROES_TASK\" ;;\n");
-        b.append("  hermes) hermes chat -q \"$HEROES_TASK\" ;;\n");
-        b.append("  *) echo \"").append(UNAVAILABLE).append(" (no runner)\"; exit 3 ;;\n");
-        b.append("esac\n");
-        b.append("exit $?\n");
-        return b.toString();
+        String selected = agent == null || agent.trim().isEmpty() ? "opencode" : agent;
+        return HeroesCliRunner.install(c, selected);
     }
 
     private static String tail(String s) {

@@ -15,11 +15,13 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -543,17 +545,15 @@ public class BuddyControlActivity extends Activity {
         card.addView(bodyText("Saved routines: " + routines.size() + "   ·   Notification rules: " + rules.size()));
 
         for (JSONObject r : routines) {
-            String id = r.optString("id");
-            String name = r.optString("name");
-            String prompt = r.optString("prompt");
-            card.addView(actionRow(name, prompt, "Run", false, () -> {
-                Intent i = new Intent(this, ConsoleActivity.class);
-                i.putExtra("buddy_run_prompt", prompt);
-                i.putExtra("buddy_run_team", r.optString("teamMode", "solo"));
-                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(i);
-                finish();
-            }));
+            final JSONObject routine = r;
+            String name = routine.optString("name");
+            String prompt = routine.optString("prompt");
+            View row = actionRow(name, prompt, "Run", false, () -> runRoutine(routine));
+            row.setOnLongClickListener(v -> {
+                showRoutineActions(routine);
+                return true;
+            });
+            card.addView(row);
         }
 
         LinearLayout row = new LinearLayout(this);
@@ -568,6 +568,39 @@ public class BuddyControlActivity extends Activity {
         row.addView(addNr, lp);
         card.addView(row);
         rootList.addView(card);
+    }
+
+    private void runRoutine(JSONObject routine) {
+        Intent i = new Intent(this, ConsoleActivity.class);
+        i.putExtra("buddy_run_prompt", routine.optString("prompt"));
+        i.putExtra("buddy_run_team", routine.optString("teamMode", "solo"));
+        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(i);
+        finish();
+    }
+
+    private void showRoutineActions(final JSONObject routine) {
+        ThemeWrapper.dialog(this)
+                .setTitle(routine.optString("name"))
+                .setItems(new CharSequence[]{"Run", "Edit", "Delete"}, (d, w) -> {
+                    if (w == 0) runRoutine(routine);
+                    else if (w == 1) showRoutineDialog(routine);
+                    else confirmDeleteRoutine(routine);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void confirmDeleteRoutine(final JSONObject routine) {
+        ThemeWrapper.dialog(this)
+                .setTitle("Delete routine?")
+                .setMessage(routine.optString("name"))
+                .setPositiveButton("Delete", (d, w) -> {
+                    BuddyDb.get(this).deleteRoutine(routine.optString("id"));
+                    buildUi();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void addSessionsVaultCard() {
@@ -767,6 +800,10 @@ public class BuddyControlActivity extends Activity {
     }
 
     private void showAddRoutineDialog() {
+        showRoutineDialog(null);
+    }
+
+    private void showRoutineDialog(final JSONObject existing) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(20), dp(10), dp(20), dp(4));
@@ -774,16 +811,49 @@ public class BuddyControlActivity extends Activity {
         nm.setHint("Routine name (e.g. Morning Briefing)");
         EditText pr = new EditText(this);
         pr.setHint("Prompt (e.g. Check notifications, battery, and summarize today's news)");
+        final String[] modes = {AgentModes.SOLO, AgentModes.HEROES, AgentModes.LEADER,
+                AgentModes.PIPELINE, AgentModes.CHECKER, AgentModes.DESIGN,
+                AgentModes.TEST, AgentModes.DEPLOY, AgentModes.FULL};
+        List<String> labels = new java.util.ArrayList<>();
+        for (String mode : modes) labels.add(AgentModes.label(mode));
+        Spinner team = new Spinner(this);
+        team.setPrompt("Team mode");
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, labels);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        team.setAdapter(adapter);
         box.addView(nm);
         box.addView(pr);
+        box.addView(team);
+        int selected = 0;
+        if (existing != null) {
+            nm.setText(existing.optString("name"));
+            pr.setText(existing.optString("prompt"));
+            String mode = existing.optString("teamMode", AgentModes.SOLO);
+            for (int i = 0; i < modes.length; i++) {
+                if (modes[i].equals(mode)) {
+                    selected = i;
+                    break;
+                }
+            }
+        }
+        team.setSelection(selected);
         ThemeWrapper.dialog(this)
-                .setTitle("New Saved Routine")
+                .setTitle(existing == null ? "New Saved Routine" : "Edit Routine")
                 .setView(box)
                 .setPositiveButton("Save", (d, w) -> {
-                    if (!nm.getText().toString().trim().isEmpty() && !pr.getText().toString().trim().isEmpty()) {
-                        BuddyDb.get(this).saveRoutine(null, nm.getText().toString().trim(), pr.getText().toString().trim(), "solo");
-                        buildUi();
+                    String name = nm.getText().toString().trim();
+                    String prompt = pr.getText().toString().trim();
+                    if (name.isEmpty() || prompt.isEmpty()) return;
+                    if (LongMemory.looksSecret(name) || LongMemory.looksSecret(prompt)) {
+                        toast("Possible secrets are not allowed in routines.");
+                        return;
                     }
+                    int modeIndex = team.getSelectedItemPosition();
+                    String mode = modes[modeIndex >= 0 && modeIndex < modes.length ? modeIndex : 0];
+                    BuddyDb.get(this).saveRoutine(existing == null ? null : existing.optString("id"),
+                            name, prompt, mode);
+                    buildUi();
                 })
                 .setNegativeButton("Cancel", null)
                 .show();

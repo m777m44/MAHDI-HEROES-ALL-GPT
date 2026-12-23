@@ -69,23 +69,28 @@ public class Orchestrator {
 
     public static Provider pickProvider(Context c, Hero hero, int stepIndex) {
         List<Provider> providers = Stores.providers(c);
-        List<Provider> usable = new ArrayList<>();
-        for (Provider p : providers) {
-            if (p.enabled && !p.base.trim().isEmpty() && (p.noKeyNeeded || !p.key.trim().isEmpty())) {
-                usable.add(p);
-            }
-        }
-        if (!"auto".equals(hero.providerId)) {
+        if (hero != null && hero.providerId != null && !"auto".equals(hero.providerId)) {
             for (Provider p : providers) {
-                if (p.id.equals(hero.providerId)) return p;
+                if (isUsableProvider(p) && hero.providerId.equals(p.id)) return p;
             }
         }
+        List<Provider> usable = new ArrayList<>();
+        try {
+            for (Provider p : AgentTeam.freeProviders(c)) {
+                if (isUsableProvider(p) && !usable.contains(p)) usable.add(p);
+            }
+        } catch (Throwable ignored) { }
         if (usable.isEmpty()) {
             Provider fallback = Provider.freeDefault();
             fallback.id = "fallback";
             return fallback;
         }
-        return usable.get(stepIndex % usable.size());
+        return usable.get(Math.floorMod(stepIndex, usable.size()));
+    }
+
+    static boolean isUsableProvider(Provider p) {
+        return p != null && p.enabled && p.base != null && !p.base.trim().isEmpty()
+                && (p.noKeyNeeded || (p.key != null && !p.key.trim().isEmpty()));
     }
 
     public static void runRemaining(final Context c, final Stores.Run run, final Callback cb) {
