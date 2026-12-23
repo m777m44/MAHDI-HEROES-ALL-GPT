@@ -36,7 +36,7 @@ public final class HeroesCliRunner {
 
     /** The agents this runner serves. External runtimes still require an existing official CLI. */
     private static final String[] AGENTS = {
-            "claude", "codex", "opencode", "agy", "grok", "copilot", "pi", "hermes"
+            "claude", "codex", "opencode", "agy", "grok", "copilot", "pi", "vibe", "muse", "hermes"
     };
 
     private HeroesCliRunner() { }
@@ -59,6 +59,8 @@ public final class HeroesCliRunner {
             case "grok":     return "grok -p";
             case "copilot":  return "copilot -p";
             case "pi":       return "pi --mode json --";
+            case "vibe":     return "vibe --output streaming --prompt-file \"$HEROES_PROMPT_FILE\" --enabled-tools \"phone_*\"";
+            case "muse":     return "muse exec --json --prompt-file \"$HEROES_PROMPT_FILE\" --disable-shell --disable-write --no-foreign-personal-context";
             case "hermes":   return "hermes chat -q";
             default:         return "";
         }
@@ -110,11 +112,12 @@ public final class HeroesCliRunner {
                     + " Install or repair the official Hermes CLI inside the sandbox; automatic installation is not supported on Alpine PRoot. "
                     + "Guide: https://hermesagent.com/docs/getting-started/installation";
         }
-        if ("agy".equals(a)) {
+        if ("agy".equals(a) || "vibe".equals(a) || "muse".equals(a)) {
             String reason = verify(c, a);
             if (reason == null) return null;
-            return "Antigravity is unavailable: " + reason
-                    + " Install or repair the official agy CLI inside the sandbox; automatic installation is not configured for this runtime.";
+            String name = "agy".equals(a) ? "Antigravity" : "vibe".equals(a) ? "Mistral Vibe" : "Muse Code";
+            return name + " is unavailable: " + reason
+                    + " Install or repair the official " + a + " CLI inside the sandbox; automatic installation is not configured for this runtime.";
         }
         StringBuilder log = new StringBuilder();
         LinuxSandbox.Output out = line -> {
@@ -145,7 +148,7 @@ public final class HeroesCliRunner {
         String a = normalize(agent);
         if (!supports(a)) {
             return "Error: وكيل CLI غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, agy, grok, copilot, pi, hermes";
+                    + " — المتاح: claude, codex, opencode, agy, grok, copilot, pi, vibe, muse, hermes";
         }
         if (task == null || task.trim().isEmpty()) {
             return "Error: HeroesCliRunner يحتاج مهمة: {\"agent\": \"" + a + "\", \"task\": \"...\"}";
@@ -183,7 +186,7 @@ public final class HeroesCliRunner {
     }
 
     /** Headless dispatch — the agent is already verified before this script runs. */
-    private static String runScript(String agent) {
+    static String runScript(String agent) {
         StringBuilder b = new StringBuilder();
         b.append("HEROES_TASK=$(cat);\n");
         b.append("if ! command -v ").append(agent).append(" >/dev/null 2>&1; then\n");
@@ -191,9 +194,13 @@ public final class HeroesCliRunner {
         b.append("  exit 127;\n");
         b.append("fi;\n");
         b.append("case \"").append(agent).append("\" in\n");
+        b.append("  vibe|muse) HEROES_PROMPT_FILE=$(mktemp) || exit 127; printf '%s' \"$HEROES_TASK\" > \"$HEROES_PROMPT_FILE\"; trap 'rm -f \"$HEROES_PROMPT_FILE\"' EXIT ;;\n");
+        b.append("esac\n");
+        b.append("case \"").append(agent).append("\" in\n");
         for (String a : AGENTS) {
-            b.append("  ").append(a).append(") ").append(commandFor(a))
-                    .append(" \"$HEROES_TASK\" ;;\n");
+            b.append("  ").append(a).append(") ").append(commandFor(a));
+            if (!"vibe".equals(a) && !"muse".equals(a)) b.append(" \"$HEROES_TASK\"");
+            b.append(" ;;\n");
         }
         b.append("  *) echo \"").append(UNAVAILABLE).append(" (no runner)\"; exit 3 ;;\n");
         b.append("esac\n");
@@ -212,6 +219,8 @@ public final class HeroesCliRunner {
     private static String normalize(String agent) {
         String a = agent == null ? "" : agent.trim().toLowerCase(Locale.US);
         if ("antigravity".equals(a) || "antigravity-cli".equals(a)) return "agy";
+        if ("mistral-vibe".equals(a)) return "vibe";
+        if ("muse-code".equals(a)) return "muse";
         return a;
     }
 

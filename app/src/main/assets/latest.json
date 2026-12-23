@@ -1,24 +1,21 @@
 {
-  "versionCode": 308,
-  "versionName": "87.6.0",
-  "tag": "v87.6.0",
-  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.6.0.apk",
-  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.6.0.apk",
-  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.6.0.apk",
-  "sha256": "fc5f4b6863e65e7c4747c950a5a1ef38f151ea755a76c5d8222e500dbdeddee5",
-  "sizeBytes": 65636260,
+  "versionCode": 309,
+  "versionName": "87.7.0",
+  "tag": "v87.7.0",
+  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.7.0.apk",
+  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.7.0.apk",
+  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.7.0.apk",
+  "sha256": "194770a031422f7abdab94a3b61a788f158ff12b89ba52e29284304c87419ebc",
+  "sizeBytes": 65636332,
   "added": [
-    "دعم Antigravity CLI عبر agy مع أسماء بديلة وتصحيح مسار buddy-run.",
-    "اختيار مزود ونموذج لكل بطل وتحسين الروتين: تعديل وأنماط فريق وحذف مؤكد."
+    "دعم Vibe وMuse المثبتين رسميًا عبر prompt files مع تقييد الأدوات ومنع auto-approve."
   ],
   "changed": [
-    "توحيد مسار cli_run/cli_install عبر HeroesCliRunner وتقييد التدوير التلقائي بالمزودات المجانية الجاهزة."
+    "تحديث أدapters CLI وتوثيق حدود التكامل الكامل مع Buddy."
   ],
-  "fixed": [
-    "إصلاح بحث buddy-run عن antigravity واستخدام أوامر grok وpi المطابقة لـBuddy."
-  ],
+  "fixed": [],
   "tests": {
-    "total": 182,
+    "total": 183,
     "failures": 0
   },
   "notes": "APK signed with a new key; it cannot update an installation signed with the original HeroesGPT key."

@@ -13,7 +13,7 @@
 | Background browser and approved shell | `BuddyBrowser`, `ShellRunner`, `BuddyGuard` | Present; approval required |
 | Wireless ADB guidance | `BuddyControlActivity` | Present as guidance; requires user-enabled Android developer option |
 | Saved routines and notification rules | `BuddyDb`, `BuddyControlActivity` | Present; routines support run/edit/delete confirmation and team-mode selection |
-| CLI agent adapters | `HeroesCliRunner`, `OpCodeRunner` delegation, `linux/buddy-run` | Present for installed CLIs: claude, codex, opencode, agy, grok, copilot, pi, hermes |
+| CLI agent adapters | `HeroesCliRunner`, `OpCodeRunner` delegation, `linux/buddy-run` | Present for installed CLIs: claude, codex, opencode, agy, grok, copilot, pi, vibe, muse, hermes; Vibe/Muse use restricted prompt-file invocation |
 | AntiGem source assets, themes and pet packs | `repos/antigem-ecosystem-bundle.tar.xz`, `ThemeCatalog`, `FloatingBubbleService` | Present; verified by `tests/antigem-assets-test.py` |
 | Sessions, source vault and encrypted backup | `Sessions`, `VaultStore`, `SecureBackup` | Present |
 
@@ -23,7 +23,7 @@
 |---|---|---|
 | Hermes agent runtime | CLI adapter present using `hermes chat -q`; automatic installation is not supported on Alpine PRoot | Install or repair the official Hermes CLI inside the sandbox, then verify with `hermes --version` |
 | Antigravity runtime | Installed-CLI adapter and aliases are present; automatic installation is not configured | Install/authenticate the official `agy` CLI first; the app verifies it and falls back without claiming a connection |
-| Vibe and Muse runtimes | Not integrated because their Buddy integration requires prompt files and complete MCP configuration | Add only with the official runtime, reviewed configuration, and per-command approvals |
+| Vibe and Muse runtimes | Installed-CLI adapters use prompt files and restricted tools; full Buddy MCP/session parity is not implemented | Install/authenticate the official runtime and add reviewed MCP configuration only if full phone-tool parity is required |
 | Qwen4 35B on-phone engine | Not integrated | Requires a native inference engine and a multi-GB model; separate large feature |
 | Pi sign-in flow | Not integrated | Add only through the official Pi authentication flow |
 | Tailscale remote sessions | Not integrated | Requires Tailscale runtime and explicit user consent |
@@ -40,6 +40,7 @@ Antigravity is supported as an installed CLI agent through `HeroesCliRunner` (`a
 - `TeamActivity` now exposes each hero's provider/model selection while retaining `auto` as the default.
 - `Orchestrator` validates explicit providers and restricts automatic rotation to ready free providers; an explicitly selected provider still requires usable credentials.
 - Routines support run, edit, team-mode selection, and delete with a second confirmation. Routine text receives the same high-confidence secret check as other user text.
+- Vibe/Muse installed-CLI adapters use temporary prompt files, no auto-approve, and restrictive tool flags; they do not install or authenticate the runtime automatically.
 - Offline tests cover CLI aliases/commands, `buddy-run`, installer behavior, and the AntiGem source bundle. CI runs these checks before the Android build.
 
 ## Safety boundaries
