@@ -4,6 +4,10 @@ package com.heroes.gpt;
 public final class AppLimits {
     public static final int MAX_RECEIVED_FILES = 300;
     public static final long MAX_INSPECT_FILE_BYTES = 1024L * 1024L * 1024L;
+    public static final int MAX_TEXT_ATTACHMENT_FILES = 8;
+    public static final int MAX_TEXT_ATTACHMENT_CHARS = 16000;
+    public static final int MAX_TEXT_SAMPLE_BYTES = 131072;
+    public static final int MAX_TEXT_CONTEXT_CHARS = 60000;
 
     private AppLimits() { }
 

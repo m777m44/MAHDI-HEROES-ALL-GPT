@@ -4356,18 +4356,45 @@ public class ConsoleActivity extends Activity implements BuddyGuard.ApprovalUi {
             if (attSnap != null && !attSnap.isEmpty()) {
                 int readCount = 0;
                 for (Attachment a : attSnap) {
-                    if (readCount >= 3 || a == null || a.uri == null || a.uri.isEmpty()) continue;
+                    if (readCount >= AppLimits.MAX_TEXT_ATTACHMENT_FILES
+                            || a == null || a.uri == null || a.uri.isEmpty()) continue;
+                    readCount++;
+                    String safeName = BuddyUntrusted.line(a.name == null ? "attachment" : a.name);
+                    if (safeName.length() > 120) safeName = safeName.substring(0, 120);
                     try {
                         AttachmentInspector.Info info = AttachmentInspector.inspect(this, a);
-                        if (!info.binary && info.sample != null && !info.sample.trim().isEmpty()) {
-                            String excerpt = info.sample.length() > 3500
-                                    ? info.sample.substring(0, 3500) + "\n…[truncated]" : info.sample;
-                            extraContext.append("\n\n").append(BuddyUntrusted.fenced(
-                                    "attached_file:" + a.name, excerpt));
-                            trace.append("📎 Read ").append(a.name).append(" (")
-                                    .append(info.bytesRead).append(" B)\n");
-                            readCount++;
+                        if (info.possibleSecret) {
+                            trace.append("📎 Skipped ").append(safeName)
+                                    .append(" (possible secret)\n");
+                            continue;
                         }
+                        if (info.binary || !info.error.isEmpty() || info.sample == null
+                                || info.sample.trim().isEmpty()) continue;
+                        String excerpt = info.sample;
+                        boolean truncated = info.truncated
+                                || excerpt.length() > AppLimits.MAX_TEXT_ATTACHMENT_CHARS;
+                        int remaining = AppLimits.MAX_TEXT_CONTEXT_CHARS - extraContext.length();
+                        if (remaining <= 512) {
+                            trace.append("📎 Attachment context limit reached\n");
+                            break;
+                        }
+                        int excerptLimit = Math.min(AppLimits.MAX_TEXT_ATTACHMENT_CHARS,
+                                remaining - 512);
+                        if (excerpt.length() > excerptLimit) {
+                            excerpt = excerpt.substring(0, excerptLimit);
+                            truncated = true;
+                        }
+                        if (truncated) excerpt += "\n…[truncated]";
+                        String block = "\n\n" + BuddyUntrusted.fenced(
+                                "attached_file:" + safeName, excerpt);
+                        if (extraContext.length() + block.length() > AppLimits.MAX_TEXT_CONTEXT_CHARS) {
+                            trace.append("📎 Attachment context limit reached\n");
+                            break;
+                        }
+                        extraContext.append(block);
+                        trace.append("📎 Read ").append(safeName).append(" (")
+                                .append(info.bytesRead).append(" B)")
+                                .append(truncated ? " …[truncated]" : "").append('\n');
                     } catch (Throwable ignored) { }
                 }
             }

@@ -436,6 +436,13 @@ public class Api {
                                    boolean stream, Live live, DeltaListener deltas,
                                    int connectMs, int readMs) throws Exception {
         if (CANCEL.get()) throw new Exception("GENERATION_STOPPED");
+        try {
+            android.content.Context app = App.context();
+            if (app != null) {
+                system = CustomInstructions.appendToSystem(system,
+                        Stores.setting(app, CustomInstructions.STORE_KEY));
+            }
+        } catch (Throwable ignored) { }
         String kind = p.kind == null ? "" : p.kind.trim();
         String plainContent = userContent == null ? ""
                 : userContent instanceof String ? (String) userContent : userContent.toString();

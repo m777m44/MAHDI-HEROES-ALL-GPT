@@ -180,24 +180,24 @@ public final class HeroesAllAgent {
                 return;
             }
             if (TEAM_HEROES.equals(teamMode)) {
-                runHeroesTeam(c, p, trimmed, conversationContext, steps, cb);
+                runHeroesTeam(c, preferred, trimmed, conversationContext, steps, cb);
                 return;
             }
             if (TEAM_LEADER.equals(teamMode)) {
-                runLeaderWorkers(c, p, trimmed, conversationContext, steps, cb);
+                runLeaderWorkers(c, preferred, trimmed, conversationContext, steps, cb);
                 return;
             }
             if (TEAM_PIPELINE.equals(teamMode)) {
-                runPipeline(c, p, trimmed, conversationContext, steps, cb);
+                runPipeline(c, preferred, trimmed, conversationContext, steps, cb);
                 return;
             }
             if (TEAM_CHECKER.equals(teamMode)) {
-                runDoerChecker(c, p, trimmed, conversationContext, steps, cb);
+                runDoerChecker(c, preferred, trimmed, conversationContext, steps, cb);
                 return;
             }
             if (TEAM_DESIGN.equals(teamMode) || TEAM_TEST.equals(teamMode)
                     || TEAM_DEPLOY.equals(teamMode) || TEAM_FULL.equals(teamMode)) {
-                runSpecialist(c, p, teamMode, trimmed, conversationContext, steps, cb);
+                runSpecialist(c, preferred, teamMode, trimmed, conversationContext, steps, cb);
                 return;
             }
 
@@ -377,6 +377,7 @@ public final class HeroesAllAgent {
 
     private static void runHeroesTeam(Context c, Provider p, String prompt, String ctx,
                                       List<String> steps, Callbacks cb) throws Exception {
+        TeamRotator team = new TeamRotator(c, p);
         // v44.1: the Heroes doctrine (skill-heroes v5.0) is always on — mode picked automatically,
         // roles attributed to the minds, and the debug/ship gates travel with the run.
         String doctrine = "";
@@ -384,7 +385,7 @@ public final class HeroesAllAgent {
         emitStep(steps, cb, "· 🐝 فريق هيروس بدأ العمل (عقيدة Heroes مفعّلة دائمًا: بحث ← خطة ← بناء ← مراجعة ← اختبار)");
         cb.onThinking("فريق هيروس · فهم الطلب", "🐝");
 
-        String brief = callWithFallback(c, p,
+        String brief = team.call(
                 "أنت «مِسبار» مع «القائد صقر» و«المخطط خُطّة» في فريق هيروس (عقيدة Heroes) — مرحلتان في نداء واحد. "
                         + "المستخدم يكتب بالعربية العامية أو الطويلة أحيانًا. أولًا حوّل طلبه داخليًا إلى مواصفات بناء هندسية مركّزة (لا تتقمص شخصية «مهندس برومبتات» ولا تطلب منه إعادة إرسال الطلب): "
                         + "🎯 الهدف · 📋 المتطلبات · 🖥 الواجهة والتصميم (عصري 3D مع Glassmorphism لمسات تفاعلية) · "
@@ -420,7 +421,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("فريق هيروس · كتابة الكود", "💻");
-        String built = callWithFallback(c, p,
+        String built = team.call(
                 "أنت «المهندس رعد» و«فنانة الأناقة لؤلؤ» و«نُور وعَزم وشَغَف» في فريق هيروس (عقيدة Heroes) — مرحلتان في نداء واحد. "
                         + "أولًا اكتب بعنوان «## الهيكل» سطرين: الملفات والمكونات والحالات الحدية ونظام الألوان، بأقل كلام ممكن. "
                         + "ثم نفّذ الخطة كاملة واكتب كل ملف جاهزًا. "
@@ -437,7 +438,7 @@ public final class HeroesAllAgent {
         try { gates = HeroesDoctrine.healingBlock(); } catch (Throwable ignored) { }
 
         cb.onThinking("فريق هيروس · المراجعة والاختبار", "🛡");
-        String review = callWithFallback(c, p,
+        String review = team.call(
                 "أنت «حارس الجودة ميزان» مع «عين النقد مرآة» و«درع الأبطال حِصين» في فريق هيروس (QA & Self-Healing). "
                         + "راجع كود الباني: أخطاء منطقية، ثغرات أمنية، أجزاء ناقصة، وعدم مطابقة الخطة. "
                         + "أصلح كل ما تجد بنفسك وأخرج النسخة النهائية المصححة كاملة. "
@@ -457,7 +458,7 @@ public final class HeroesAllAgent {
             cb.onThinking("فريق هيروس · إصلاح ذاتي وإعادة اختبار", "🩺");
             String repaired = null;
             try {
-                repaired = callWithFallback(c, p,
+                repaired = team.call(
                         "أنت «الدكتور تشخيص» في فريق هيروس (Self-Healing، عقيدة Heroes). الكود التالي لم يجتز المراجعة. اكتب تقريرًا قصيرًا عن كل خطأ: "
                                 + "١) ما هو الخطأ ٢) لماذا حدث (السبب الجذري) ٣) أين حدث (اسم الملف ورقم السطر). "
                                 + "ثم أصلح كل الخطأ بنفسك وأخرج النسخة النهائية الكاملة المصححة بنفس صيغة «## FILE: اسم_الملف» "
@@ -491,8 +492,9 @@ public final class HeroesAllAgent {
 
     private static void runLeaderWorkers(Context c, Provider p, String prompt, String ctx,
                                          List<String> steps, Callbacks cb) throws Exception {
+        TeamRotator team = new TeamRotator(c, p);
         emitStep(steps, cb, "· Team [Leader + Workers] started");
-        String plan = callWithFallback(c, p,
+        String plan = team.call(
                 "You are the Leader of Heroes All AI Team. Break the request into a concise numbered plan for Worker A (Research & Design) and Worker B (Implementation & Code). Reply in the user's language.",
                 prompt, null);
         cb.onTeamUpdate("Leader", "Coordinator", "#D77757", plan);
@@ -500,7 +502,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("Worker A researching & designing", "✦");
-        String workerA = callWithFallback(c, p,
+        String workerA = team.call(
                 "You are Worker A (Research & Architecture). Execute your part of the Leader's plan accurately and concisely.",
                 "REQUEST:\n" + prompt + "\n\nPLAN:\n" + plan, null);
         cb.onTeamUpdate("Worker A", "Research & UX", "#4F8BFF", workerA);
@@ -508,7 +510,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("Worker B building solution", "✦");
-        String workerB = callWithFallback(c, p,
+        String workerB = team.call(
                 "You are Worker B (Senior Engineer & Builder). Produce clean, complete, production-ready output/code fulfilling the request.",
                 "REQUEST:\n" + prompt + "\n\nPLAN:\n" + plan + "\n\nARCHITECTURE:\n" + workerA, null);
         cb.onTeamUpdate("Worker B", "Engineer", "#3FB98A", workerB);
@@ -516,7 +518,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("Leader synthesizing final answer", "✦");
-        String synth = callWithFallback(c, p,
+        String synth = team.call(
                 "You are the Leader. Combine Worker A and Worker B's work into one polished, complete, final answer in the user's language.",
                 "REQUEST:\n" + prompt + "\n\nCONTEXT:\n" + safe(ctx) + "\n\nWORKER A:\n" + workerA + "\n\nWORKER B:\n" + workerB,
                 cb::onDelta);
@@ -526,9 +528,10 @@ public final class HeroesAllAgent {
 
     private static void runPipeline(Context c, Provider p, String prompt, String ctx,
                                     List<String> steps, Callbacks cb) throws Exception {
+        TeamRotator team = new TeamRotator(c, p);
         emitStep(steps, cb, "· Team [Pipeline: Architect → Builder → Reviewer] started");
         cb.onThinking("Stage 1/3 · Architect", "✦");
-        String arch = callWithFallback(c, p,
+        String arch = team.call(
                 "Stage 1 (Architect). Specify exact structure, components, edge cases, and files needed. Be crisp.",
                 prompt, null);
         cb.onTeamUpdate("Architect", "Stage 1 · Spec", "#9A7CFF", arch);
@@ -536,7 +539,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("Stage 2/3 · Builder", "✦");
-        String built = callWithFallback(c, p,
+        String built = team.call(
                 "Stage 2 (Builder). Implement the specification thoroughly with working code or detailed steps.",
                 "REQUEST:\n" + prompt + "\n\nSPEC:\n" + arch, null);
         cb.onTeamUpdate("Builder", "Stage 2 · Build", "#D77757", built);
@@ -544,7 +547,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("Stage 3/3 · Reviewer", "✦");
-        String finalOut = callWithFallback(c, p,
+        String finalOut = team.call(
                 "Stage 3 (Reviewer & QA). Fix any bugs, tighten clarity/security, and output the polished final deliverable in the user's language.",
                 "REQUEST:\n" + prompt + "\n\nDRAFT:\n" + built, cb::onDelta);
         cb.onTeamUpdate("Reviewer", "Stage 3 · QA", "#3FB98A", "Verified & finalized response.");
@@ -554,9 +557,10 @@ public final class HeroesAllAgent {
 
     private static void runDoerChecker(Context c, Provider p, String prompt, String ctx,
                                        List<String> steps, Callbacks cb) throws Exception {
+        TeamRotator team = new TeamRotator(c, p);
         emitStep(steps, cb, "· Team [Doer + Checker] started");
         cb.onThinking("Doer working on request", "✦");
-        String draft = callWithFallback(c, p,
+        String draft = team.call(
                 "You are the Doer. Solve the user's task directly and completely in their language.",
                 safe(ctx) + "\n\n" + prompt, null);
         cb.onTeamUpdate("Doer", "Executor", "#4F8BFF", draft);
@@ -564,7 +568,7 @@ public final class HeroesAllAgent {
         if (Api.CANCEL.get()) { cb.onError("Stopped by user."); return; }
 
         cb.onThinking("Checker reviewing quality & safety", "✦");
-        String review = callWithFallback(c, p,
+        String review = team.call(
                 "You are the Checker. Audit the Doer's output for mistakes, missing requirements, hallucinations, or security issues. Then deliver the corrected, final answer directly in the user's language.",
                 "REQUEST:\n" + prompt + "\n\nDOER OUTPUT:\n" + draft, cb::onDelta);
         cb.onTeamUpdate("Checker", "Auditor", "#E0A43A", "Audit passed — refined output delivered.");
@@ -572,10 +576,72 @@ public final class HeroesAllAgent {
         cb.onDone(review, steps);
     }
 
+    private static final class TeamRotator {
+        private final Context c;
+        private final List<Provider> providers = new ArrayList<>();
+        private int cursor;
+
+        TeamRotator(Context c, Provider preferred) {
+            this.c = c;
+            if (isReady(preferred) && !contains(preferred)) providers.add(preferred);
+            for (Provider candidate : AgentTeam.freeProviders(c)) {
+                if (isReady(candidate) && !contains(candidate)) providers.add(candidate);
+            }
+            try {
+                for (HeroesAgentsEngine.RelaySlot slot : HeroesAgentsEngine.buildRelayChain(
+                        c, preferred == null ? "auto" : preferred.id)) {
+                    Provider candidate = slot.provider;
+                    if (isReady(candidate) && !contains(candidate)) providers.add(candidate);
+                }
+            } catch (Throwable ignored) { }
+            if (providers.isEmpty()) {
+                Provider fallback = Provider.freeDefault();
+                if (isReady(fallback) && !contains(fallback)) providers.add(fallback);
+            }
+        }
+
+        String call(String system, String user, Api.DeltaListener onDelta) throws Exception {
+            Provider selected = providers.isEmpty() ? null : providers.get(cursor++ % providers.size());
+            return callWithFallbackProvider(c, selected, system, user, onDelta);
+        }
+
+        private boolean contains(Provider candidate) {
+            if (candidate == null) return false;
+            for (Provider p : providers) {
+                if (p == candidate) return true;
+                if (p.id != null && p.id.equals(candidate.id)) return true;
+                if (p.base != null && p.base.equals(candidate.base)
+                        && java.util.Objects.equals(p.model, candidate.model)) return true;
+            }
+            return false;
+        }
+
+        private static boolean isReady(Provider p) {
+            if (p == null || !p.enabled || p.base == null || p.base.trim().isEmpty()) return false;
+            try {
+                if (CircuitBreaker.isOpen(CircuitBreaker.key(p))) return false;
+            } catch (Throwable ignored) { }
+            return p.noKeyNeeded || "cloudflare".equalsIgnoreCase(p.kind)
+                    || (p.key != null && !p.key.trim().isEmpty());
+        }
+    }
+
     private static String callWithFallback(Context c, Provider primary, String system, String user,
                                            Api.DeltaListener onDelta) throws Exception {
         HeroesAgentsEngine.RelayCallResult result = HeroesAgentsEngine.callWithAutoRelay(
                 c, primary == null ? "auto" : primary.id, null, system, user, 0, null, null);
+        return handleRelayResult(c, result, onDelta);
+    }
+
+    private static String callWithFallbackProvider(Context c, Provider primary, String system, String user,
+                                                   Api.DeltaListener onDelta) throws Exception {
+        HeroesAgentsEngine.RelayCallResult result = HeroesAgentsEngine.callWithAutoRelayProvider(
+                c, primary, system, user, null);
+        return handleRelayResult(c, result, onDelta);
+    }
+
+    private static String handleRelayResult(Context c, HeroesAgentsEngine.RelayCallResult result,
+                                            Api.DeltaListener onDelta) throws Exception {
         if (result.text != null && !result.text.isEmpty()) {
             if (onDelta != null) onDelta.onTextDelta(result.text);
             return result.text;
@@ -686,6 +752,7 @@ public final class HeroesAllAgent {
     /** وكيل متخصص واحد: تصميم / اختبار / نشر / فريق كامل. */
     private static void runSpecialist(Context c, Provider p, String mode, String goal,
                                       String conversationContext, List<String> steps, Callbacks cb) {
+        TeamRotator team = new TeamRotator(c, p);
         String brief;
         if (TEAM_DESIGN.equals(mode)) {
             brief = "أنت مصمم واجهات 3D محترف. مهمتك: تصميم/تحسين واجهة فاخرة وعميقة.\n"
@@ -710,7 +777,7 @@ public final class HeroesAllAgent {
         user.append("المطلوب:\n").append(goal);
         emitStep(steps, cb, "· " + teamLabel(mode));
         try {
-            String reply = callWithFallback(c, p, sys.toString(), user.toString(), cb::onDelta);
+            String reply = team.call( sys.toString(), user.toString(), cb::onDelta);
             cb.onDone(reply == null ? "تعذّر التنفيذ." : reply, steps);
         } catch (Throwable t) {
             cb.onDone("فشل: " + t.getClass().getSimpleName(), steps);

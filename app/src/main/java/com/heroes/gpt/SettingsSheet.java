@@ -301,7 +301,7 @@ public final class SettingsSheet {
                 AppLocale.t(act, "Personal prompt + local correction learning", "برومبت شخصي + تعلم محلي من التصحيحات"),
                 "Custom instructions", text, dim, acc2, v -> {
                     dialog.dismiss();
-                    CustomInstructionsSheet.show(act);
+                    act.startActivity(new Intent(act, CustomInstructionsActivity.class));
                 }));
         body.addView(secAi);
 

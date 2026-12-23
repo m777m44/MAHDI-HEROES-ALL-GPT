@@ -1,24 +1,26 @@
 {
-  "versionCode": 305,
-  "versionName": "87.3.0",
-  "tag": "v87.3.0",
-  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.3.0.apk",
-  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.3.0.apk",
-  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.3.0.apk",
-  "sha256": "6fa32c3f08bc420d0718bdf4ba353b100930f1ed55b7f564c379321000516635",
-  "sizeBytes": 65629916,
+  "versionCode": 306,
+  "versionName": "87.4.0",
+  "tag": "v87.4.0",
+  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.4.0.apk",
+  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.4.0.apk",
+  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.4.0.apk",
+  "sha256": "d62ade1fa37d804a1acc18bd440b62ac760e03c13120de43f60526417d1f5754",
+  "sizeBytes": 65635030,
   "added": [
-    "توحيد أيقونة Buddy داخل التطبيق والفقاعة العائمة.",
-    "تعبيرات متحركة للفقاعة عند الضغط والسحب والافلات: غمزة وحزن وفرح وضحك وتفكير."
+    "تدوير مراحل الوكلاء عبر المزودات المجانية الجاهزة مع احترام الاختيار الصريح والاحتياط.",
+    "استيراد التعليمات والشخصية من ملفات txt وmd حتى 32,000 حرف مع حفظ محلي."
   ],
   "changed": [
-    "خلفية الفقاعة والأيقونة التكيفية بلون Buddy البني مع الوجه الأبيض."
+    "تطبيق التعليمات المخصصة على المحادثات والوكلاء ومراحل الفريق.",
+    "إرفاق حتى 8 ملفات نصية بحدود واضحة وتحذير عند الاقتصار."
   ],
   "fixed": [
-    "إيقاف مؤقتات التعابير عند إغلاق FloatingBubbleService."
+    "رفض المرفقات التي تحتوي أسرارًا محتملة ومنع إدخالها إلى السياق.",
+    "منع اختيار مزود معطل مؤقتًا أثناء تدوير فريق الوكلاء."
   ],
   "tests": {
-    "total": 172,
+    "total": 176,
     "failures": 0
   },
   "notes": "APK signed with a new key; it cannot update an installation signed with the original HeroesGPT key."

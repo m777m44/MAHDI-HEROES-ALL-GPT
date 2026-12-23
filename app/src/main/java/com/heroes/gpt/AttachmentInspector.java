@@ -11,7 +11,7 @@ import java.io.InputStream;
 
 /**
  * فحص محلي للمرفقات: الاسم، الحجم، النوع، عينة نصية وبصمة قراءة.
- * الحد الأقصى للفحص 1 GB للملف، والعدّ الأقصى 300 ملفًا يُفرض عند الاستقبال.
+ * تُقرأ عينة النصوص بحد 128 KB فقط، ويُفك الضغط داخل الحد المحدد، والعدّ الأقصى 300 ملفًا.
  */
 public final class AttachmentInspector {
 
@@ -22,6 +22,8 @@ public final class AttachmentInspector {
         public long bytesRead;
         public boolean binary;
         public boolean tooLarge;
+        public boolean truncated;
+        public boolean possibleSecret;
         public String sample = "";
         public String error = "";
     }
@@ -95,6 +97,8 @@ public final class AttachmentInspector {
                     info.binary = false;
                     info.sample = idx.summaryText()
                             + "\n[extracted to] " + dest.getAbsolutePath();
+                    info.truncated = info.sample.length() > AppLimits.MAX_TEXT_SAMPLE_BYTES;
+                    info.possibleSecret = LongMemory.looksSecret(info.sample);
                     return info;
                 }
             } catch (Throwable t) {
@@ -111,31 +115,25 @@ public final class AttachmentInspector {
                 info.error = "تعذّر فتح الملف.";
                 return info;
             }
-            byte[] buf = new byte[64 * 1024];
-            byte[] head = new byte[8192];
+            byte[] head = new byte[AppLimits.MAX_TEXT_SAMPLE_BYTES + 1];
             int headLen = 0;
-            long total = 0;
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                if (total + n > AppLimits.MAX_INSPECT_FILE_BYTES) {
-                    info.tooLarge = true;
-                    info.error = "تجاوز الملف حد الفحص 1 GB.";
-                    break;
-                }
-                if (headLen < head.length) {
-                    int take = Math.min(n, head.length - headLen);
-                    System.arraycopy(buf, 0, head, headLen, take);
-                    headLen += take;
-                }
-                total += n;
+            while (headLen < head.length) {
+                int n = in.read(head, headLen, head.length - headLen);
+                if (n <= 0) break;
+                headLen += n;
             }
-            info.bytesRead = total;
-            if (info.size < 0) info.size = total;
+            info.bytesRead = headLen;
+            int sampleLen = Math.min(headLen, AppLimits.MAX_TEXT_SAMPLE_BYTES);
+            boolean truncated = headLen > sampleLen
+                    || (info.size >= 0 && info.size > sampleLen);
+            if (info.size < 0 && !truncated) info.size = headLen;
             int zeros = 0;
-            for (int i = 0; i < headLen; i++) if (head[i] == 0) zeros++;
-            info.binary = headLen > 0 && zeros > headLen / 20;
-            if (!info.binary && headLen > 0) {
-                info.sample = new String(head, 0, headLen, java.nio.charset.StandardCharsets.UTF_8);
+            for (int i = 0; i < sampleLen; i++) if (head[i] == 0) zeros++;
+            info.binary = sampleLen > 0 && zeros > sampleLen / 20;
+            if (!info.binary && sampleLen > 0) {
+                info.sample = new String(head, 0, sampleLen, java.nio.charset.StandardCharsets.UTF_8);
+                info.truncated = truncated;
+                info.possibleSecret = LongMemory.looksSecret(info.sample);
             }
         } catch (Exception e) {
             info.error = e.getMessage() == null ? "فشل فحص الملف." : e.getMessage();
