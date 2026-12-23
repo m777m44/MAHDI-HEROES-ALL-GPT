@@ -1,18 +1,21 @@
 {
-  "versionCode": 304,
-  "versionName": "87.2.1",
-  "tag": "v87.2.1",
-  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.2.1.apk",
-  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.2.1.apk",
-  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.2.1.apk",
-  "sha256": "194f7fa663c8e2d0ee43148ed24cf95c0f6d442624db7532df65dd6c54adbc07",
-  "sizeBytes": 65564696,
-  "added": [],
+  "versionCode": 305,
+  "versionName": "87.3.0",
+  "tag": "v87.3.0",
+  "apkUrl": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.3.0.apk",
+  "apkUrlNamed": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.3.0.apk",
+  "apkUrlRaw": "https://raw.githubusercontent.com/m777m44/MAHDI-HEROES-ALL-GPT/refs/heads/vibe/heroes-all-apk-55c279/apk/MAHDI-HEROES-ALL-GPT-v87.3.0.apk",
+  "sha256": "6fa32c3f08bc420d0718bdf4ba353b100930f1ed55b7f564c379321000516635",
+  "sizeBytes": 65629916,
+  "added": [
+    "توحيد أيقونة Buddy داخل التطبيق والفقاعة العائمة.",
+    "تعبيرات متحركة للفقاعة عند الضغط والسحب والافلات: غمزة وحزن وفرح وضحك وتفكير."
+  ],
   "changed": [
-    "إصلاح Crash في BuddyControlActivity عند إغلاق المحرك قبل اكتمال تحميل النموذج."
+    "خلفية الفقاعة والأيقونة التكيفية بلون Buddy البني مع الوجه الأبيض."
   ],
   "fixed": [
-    "منع RejectedExecutionException بعد onDestroy مع إزالة callbacks الواجهة وguard للحالة المغلقة."
+    "إيقاف مؤقتات التعابير عند إغلاق FloatingBubbleService."
   ],
   "tests": {
     "total": 172,

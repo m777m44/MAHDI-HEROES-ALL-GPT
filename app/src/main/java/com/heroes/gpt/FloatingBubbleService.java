@@ -208,6 +208,11 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
         instance = null;
         BuddyGuard.detachBubbleUi(this);
         BuddyAccessibilityService.setStatusListener(null);
+        stopFaceCycle();
+        stopDragFaces();
+        stopRageBreath();
+        stopDragShake();
+        main.removeCallbacksAndMessages(null);
         removeOverlays();
         executor.shutdownNow();
         super.onDestroy();
@@ -359,6 +364,8 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
                         if (!moved[0]) showQuickMenu();
                     };
                     startHoldRing();   // v81.3: قوس يمتلئ أثناء الضغط
+                    draggingLook = true;
+                    if (bubbleFace != null) bubbleFace.setImageResource(R.drawable.bubble_face_wink);
                     main.postDelayed(longPress[0], 480);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
@@ -369,6 +376,7 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
                         if (longPress[0] != null) { main.removeCallbacks(longPress[0]); longPress[0] = null; }
                     }
                     if (moved[0]) {
+                        if (dragFaces == null) startDragFaces();
                         animateFaceForDrag(dx, dy);
                         saveBubblePos();   // v81.0: تعابير تتفاعل مع السحب
                         int rowW = bubbleRoot != null && bubbleRoot.getWidth() > 0 ? bubbleRoot.getWidth() : sz;
@@ -385,13 +393,11 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
                             float prox = 1f - Math.min(1f, dist / (260f * BuddyTheme.dp(this, 1)));
                             closeTarget.setProximity(prox);
                         }
-                        // السحب بدون أي تعبير غضب — الوجه يبقى كما هو
                     }
                     return true;
                 }
                 case MotionEvent.ACTION_UP:
                     stopHoldRing();    // v81.3
-                    settleFace();   // v81.0: عودة مرنة بعد السحب
                 case MotionEvent.ACTION_CANCEL: {
                     if (longPress[0] != null) { main.removeCallbacks(longPress[0]); longPress[0] = null; }
                     boolean closeNow = e.getAction() == MotionEvent.ACTION_UP && moved[0]
@@ -490,7 +496,7 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
             if (bubbleFace != null) {
                 bubbleFace.clearColorFilter();
                 bubbleFace.setImageResource(R.drawable.bubble_face);
-                bubbleFace.animate().scaleX(1f).scaleY(1f).setDuration(160).start();
+                settleFace();
             }
         } catch (Throwable ignored) { }
     }
@@ -1002,8 +1008,12 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
     private Runnable rageBreath;
     private Runnable dragFaces;
     private static final int[] RAGE_FACES = {
+            R.drawable.bubble_face,
+            R.drawable.bubble_face_wink,
             R.drawable.bubble_face_sad,
-            
+            R.drawable.bubble_face_laugh,
+            R.drawable.bubble_face_thinking,
+            R.drawable.bubble_face_brace
     };
 
     /** نبض «تنفّس غاضب»: يكبر ويصغر بسرعة مع اهتزاز خفيف. */
@@ -1047,7 +1057,7 @@ public class FloatingBubbleService extends Service implements BuddyGuard.Approva
                         i++;
                     }
                 } catch (Throwable ignored) { }
-                try { main.postDelayed(this, 200); } catch (Throwable ignored) { }
+                try { main.postDelayed(this, 240); } catch (Throwable ignored) { }
             }
         };
         main.post(dragFaces);

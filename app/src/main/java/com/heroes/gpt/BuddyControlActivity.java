@@ -95,7 +95,7 @@ public class BuddyControlActivity extends Activity {
 
         ImageView face = new ImageView(this);
         face.setImageResource(R.drawable.bubble_face);
-        face.setBackground(BuddyTheme.round(BuddyTheme.accent(this), 0, dp(12), 0));
+        face.setBackgroundResource(R.drawable.bubble_heroes_bg);
         face.setPadding(dp(5), dp(5), dp(5), dp(5));
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(dp(34), dp(34));
         flp.leftMargin = dp(10);
