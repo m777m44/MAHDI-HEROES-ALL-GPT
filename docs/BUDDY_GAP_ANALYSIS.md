@@ -19,7 +19,7 @@
 
 | Buddy capability | HEROESGPT status | Required work |
 |---|---|---|
-| Hermes agent runtime | Not integrated | Add a reviewed CLI/runtime adapter if the runtime is available |
+| Hermes agent runtime | CLI adapter present in `HeroesCliRunner` and `OpCodeRunner` using `hermes chat -q`; automatic installation is not supported on Alpine PRoot | Install or repair the official Hermes CLI inside the sandbox, then verify with `hermes --version` |
 | Qwen4 35B on-phone engine | Not integrated | Requires a native inference engine and a multi-GB model; separate large feature |
 | Pi sign-in flow | Not integrated | Add only through the official Pi authentication flow |
 | Tailscale remote sessions | Not integrated | Requires Tailscale runtime and explicit user consent |

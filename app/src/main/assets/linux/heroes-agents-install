@@ -46,6 +46,7 @@ for t in $TARGETS; do
     claude) install_claude || true ;;
     codex) install_codex || true ;;
     opencode) install_opencode || true ;;
+    hermes) say "Hermes requires the official installer; automatic installation is not supported on Alpine PRoot"; fail_list="$fail_list $t"; rc=1; continue ;;
     agy|antigravity) say "Antigravity is not OpenCode; no supported installer is configured"; fail_list="$fail_list $t"; rc=1; continue ;;
     grok) install_grok || true ;;
     copilot) install_copilot || true ;;

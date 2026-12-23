@@ -106,7 +106,7 @@ public final class OpCodeRunner {
     public static boolean isKnownAgent(String a) {
         return "claude".equals(a) || "codex".equals(a) || "opencode".equals(a)
                 || "agy".equals(a) || "antigravity".equals(a) || "grok".equals(a)
-                || "copilot".equals(a) || "pi".equals(a);
+                || "copilot".equals(a) || "pi".equals(a) || "hermes".equals(a);
     }
 
     /**
@@ -122,7 +122,7 @@ public final class OpCodeRunner {
             return "Error: Antigravity CLI is not installed or integrated; it is not OpenCode.";
         if (!isKnownAgent(a)) {
             return "Error: وكيل غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, grok, copilot, pi";
+                    + " — المتاح: claude, codex, opencode, grok, copilot, pi, hermes";
         }
         if (task == null || task.trim().isEmpty()) {
             return "Error: cli_run يحتاج مهمة: {\"agent\": \"" + a
@@ -158,7 +158,7 @@ public final class OpCodeRunner {
             return "Error: Antigravity CLI is not installed or integrated; it is not OpenCode.";
         if (!isKnownAgent(a)) {
             return "Error: وكيل غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, grok, copilot, pi";
+                    + " — المتاح: claude, codex, opencode, grok, copilot, pi, hermes";
         }
         StringBuilder log = new StringBuilder();
         LinuxSandbox.Output out = line -> {
@@ -192,6 +192,7 @@ public final class OpCodeRunner {
         b.append("  grok) grok \"$HEROES_TASK\" ;;\n");
         b.append("  copilot) copilot -p \"$HEROES_TASK\" ;;\n");
         b.append("  pi) pi \"$HEROES_TASK\" ;;\n");
+        b.append("  hermes) hermes chat -q \"$HEROES_TASK\" ;;\n");
         b.append("  *) echo \"").append(UNAVAILABLE).append(" (no runner)\"; exit 3 ;;\n");
         b.append("esac\n");
         b.append("exit $?\n");

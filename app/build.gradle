@@ -47,8 +47,8 @@ android {
         minSdk 26
         targetSdk 34
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionCode 302
-        versionName "87.1.1"
+        versionCode 303
+        versionName "87.2.0"
     }
 
     buildTypes {

@@ -36,7 +36,7 @@ public final class HeroesCliRunner {
 
     /** The agents this runner serves (the agy/antigravity chain is intentionally excluded). */
     private static final String[] AGENTS = {
-            "claude", "codex", "opencode", "grok", "copilot", "pi"
+            "claude", "codex", "opencode", "grok", "copilot", "pi", "hermes"
     };
 
     private HeroesCliRunner() { }
@@ -58,6 +58,7 @@ public final class HeroesCliRunner {
             case "grok":     return "grok";
             case "copilot":  return "copilot -p";
             case "pi":       return "pi";
+            case "hermes":   return "hermes chat -q";
             default:         return "";
         }
     }
@@ -100,6 +101,13 @@ public final class HeroesCliRunner {
     public static String install(Context c, String agent) {
         String a = normalize(agent);
         if (!supports(a)) return "وكيل CLI غير معروف: " + agent;
+        if ("hermes".equals(a)) {
+            String reason = verify(c, a);
+            if (reason == null) return null;
+            return "Hermes is unavailable: " + reason
+                    + " Install or repair the official Hermes CLI inside the sandbox; automatic installation is not supported on Alpine PRoot. "
+                    + "Guide: https://hermesagent.com/docs/getting-started/installation";
+        }
         StringBuilder log = new StringBuilder();
         LinuxSandbox.Output out = line -> {
             synchronized (log) { if (log.length() < 12_000) log.append(line).append('\n'); }
@@ -129,7 +137,7 @@ public final class HeroesCliRunner {
         String a = normalize(agent);
         if (!supports(a)) {
             return "Error: وكيل CLI غير معروف: " + agent
-                    + " — المتاح: claude, codex, opencode, grok, copilot, pi";
+                    + " — المتاح: claude, codex, opencode, grok, copilot, pi, hermes";
         }
         if (task == null || task.trim().isEmpty()) {
             return "Error: HeroesCliRunner يحتاج مهمة: {\"agent\": \"" + a + "\", \"task\": \"...\"}";
